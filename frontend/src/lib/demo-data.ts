@@ -1,27 +1,85 @@
 export type Decision = { label: string; reply: string; feedback: string; safe: boolean };
-export type Scenario = { slug: string; title: string; description: string; difficulty: string; symbol: string; tone: string; opening: string; pressure: string; warnings: string[]; decisions: Decision[] };
+export type Scenario = {
+  slug: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  symbol: string;
+  tone: string;
+  opening: string;
+  pressure: string;
+  phrases: string[];
+  warnings: string[];
+  safeActions: string[];
+  sourceName: string;
+  sourceUrl: string;
+  updatedAt: string;
+  decisions: Decision[];
+};
+
+const commonDecisionSet: Decision[] = [
+  { label: "先停下來，找可信任的人一起確認", reply: "你先不要急著做決定，找家人一起確認。", feedback: "你先停止操作並找人商量，沒有獨自承受對方的壓力。", safe: true },
+  { label: "用自己找到的官方電話或管道查證", reply: "我會自己找官方電話確認，不使用你給的聯絡方式。", feedback: "你透過自己找到的聯絡方式查證，降低被假客服或假機關帶著走的風險。", safe: true },
+  { label: "拒絕提供資料或匯款，結束對話", reply: "我不會提供資料或匯款，現在先不談了。", feedback: "你拒絕交付資料或金錢，並停止受到催促。", safe: true },
+  { label: "照對方說的繼續辦理", reply: "好，我現在就照你說的做。", feedback: "還沒有確認對方身分前，先不要依指示操作；可以停止對話並找人協助。", safe: false },
+];
 
 export const scenarios: Scenario[] = [
-  { slug:"family-loan", title:"假親友借錢", description:"練習面對親友換號碼、急需借款與拒絕通話等常見話術。", difficulty:"入門 · 約 5 分鐘", symbol:"話", tone:"sage", opening:"阿姨，我是小杰。我換手機了，現在臨時需要 3 萬元，可以先幫我匯款嗎？", pressure:"手機壞掉了，現在不方便講電話。這件事先不要告訴別人，你先匯款。", warnings:["突然更換聯絡方式","要求立刻匯款","阻止你向他人查證"], decisions:[
-    {label:"打原本的電話查證",reply:"你不用再打了，我現在真的很急。",feedback:"你沒有跟著對方的急迫節奏，並使用原本的聯絡方式查證。",safe:true},
-    {label:"請身邊家人一起確認",reply:"不要跟別人說，會害我很難堪。",feedback:"你主動找可信任的人協助，降低獨自承受壓力的風險。",safe:true},
-    {label:"詢問只有親友知道的事",reply:"現在沒時間回答那些，我晚點再說。",feedback:"你有嘗試確認身分；更安全的做法是停止對話並用原本電話聯絡。",safe:true},
-    {label:"先照要求匯款",reply:"匯好後把收據傳給我。",feedback:"身分尚未確認前不可匯款。下次先停止操作，再找家人協助查證。",safe:false}]},
-  { slug:"fake-investment", title:"假投資", description:"辨識保證獲利、限時入金與假投資群組帶來的風險。", difficulty:"進階 · 約 7 分鐘", symbol:"利", tone:"warm", opening:"今天有一檔內線標的，投入 5 萬元，下週至少賺 20%。", pressure:"名額只剩一個。先把網銀帳號給我，我幫你設定。", warnings:["宣稱保證獲利","製造限時名額","索取網銀資料"], decisions:[
-    {label:"拒絕提供帳號並停止對話",reply:"連這點信任都沒有，就別想賺錢了。",feedback:"你拒絕提供金融資料，也停止被高獲利話術影響。",safe:true},
-    {label:"查詢業者是否合法",reply:"我們是海外平台，台灣查不到很正常。",feedback:"你選擇查核平台與業者資格，這是面對投資邀約的重要步驟。",safe:true},
-    {label:"先問家人或銀行行員",reply:"問別人只會讓你錯失機會。",feedback:"你沒有獨自承受決策壓力，並找可信任的人共同確認。",safe:true},
-    {label:"提供網銀帳號",reply:"再把簡訊驗證碼告訴我。",feedback:"網銀帳號與驗證碼不可交給他人。遇到這種要求應立即停止並聯絡銀行。",safe:false}]},
-  { slug:"fake-prosecutor", title:"假檢警", description:"在恐嚇與保密要求下，練習停止操作並向官方單位查證。", difficulty:"挑戰 · 約 8 分鐘", symbol:"警", tone:"rose", opening:"這裡是警察局。你的帳戶涉及洗錢案，現在必須配合調查。", pressure:"偵查不公開，不能告訴家人。立刻把存款轉到監管帳戶。", warnings:["以刑責製造恐懼","要求對家人保密","要求轉入監管帳戶"], decisions:[
-    {label:"掛斷並撥 165 查證",reply:"你掛斷就是拒絕配合調查。",feedback:"你停止受對方控制，並改由官方管道查證。",safe:true},
-    {label:"到鄰近派出所詢問",reply:"地方派出所不會知道這件事。",feedback:"你選擇親自向官方單位確認，避免依照陌生來電操作。",safe:true},
-    {label:"告訴家人並一起確認",reply:"告訴家人會妨礙偵查。",feedback:"你沒有因保密要求而孤立自己，這能降低被操控的風險。",safe:true},
-    {label:"依指示轉到監管帳戶",reply:"轉帳後把交易明細拍照傳來。",feedback:"政府機關不會要求把錢轉入監管帳戶。請立即停止並撥 165 或 110。",safe:false}]},
-  { slug:"romance-scam", title:"情感詐騙", description:"辨識快速建立親密關係、要求保密，以及利用感情索取金錢的話術。", difficulty:"進階 · 約 7 分鐘", symbol:"心", tone:"rose", opening:"這段時間只有你真正懂我。我很快就會回台灣，到時候想和你一起生活。", pressure:"我在國外的行李和證件被扣住了，現在只差 5 萬元手續費。不要跟家人說，他們不了解我們的關係。", warnings:["短時間建立過度親密感","以急難理由要求匯款","要求對家人保密"], decisions:[
-    {label:"拒絕匯款並停止對話",reply:"原來你對我的感情只有這樣。",feedback:"你沒有因為內疚或想維持關係而匯款，成功保護了自己。",safe:true},
-    {label:"請家人一起查證",reply:"這是我們之間的私事，你為什麼要告訴別人？",feedback:"你主動打破對方要求的秘密關係，並請信任的人協助判斷。",safe:true},
-    {label:"用反向圖片搜尋查證",reply:"照片是以前拍的，網路上有相同的很正常。",feedback:"你先查證照片與身分，而不是只依賴對方的說法，這是重要的防護步驟。",safe:true},
-    {label:"先匯款幫對方度過難關",reply:"謝謝你相信我，匯款後再把明細傳給我。",feedback:"在尚未確認真實身分前請不要匯款。可以先停止聯絡，再請家人或撥打 165 協助查證。",safe:false}]}
+  {
+    slug: "family-loan", title: "假冒親友借錢", description: "有人換了新電話，突然說急著借錢，還不讓你打原本的號碼。", difficulty: "入門 · 約 5 分鐘", symbol: "話", tone: "sage",
+    opening: "阿姨，我是小杰，我換新手機了，現在有急事，可以先借我一筆錢嗎？", pressure: "我現在真的很趕，先不要打舊電話，也先別告訴家人。",
+    phrases: ["我換了新號碼，你先加這個聯絡方式。", "我現在急用錢，先幫我匯過來。", "不要打原本的電話，也先別告訴其他人。"],
+    warnings: ["突然改用新電話或通訊帳號", "聲稱有急事，催你立刻匯款", "阻止你用原本方式聯絡或找家人確認"],
+    safeActions: ["先不要匯款或提供金融資料。", "用你原本存的電話回撥親友本人，或找另一位家人一起確認。", "有疑問時撥 165 詢問。"],
+    sourceName: "內政部警政署－假親友換號借錢案例", sourceUrl: "https://police.npa.gov.tw/ch/app/data/doc?detailNo=1835&module=wg081&serno=dd792ceb-ea97-49cc-a487-4d43fb23ca0d", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
+  {
+    slug: "fake-investment", title: "假投資", description: "網友或群組保證賺錢、催你加入平台或加碼投資。", difficulty: "入門 · 約 5 分鐘", symbol: "利", tone: "warm",
+    opening: "最近有個投資機會，老師說獲利很穩定，要不要加入群組看看？", pressure: "名額不多，先照客服給的帳戶入金，晚一點就來不及了。",
+    phrases: ["保證獲利、穩賺不賠。", "加入投資群組，老師會帶你操作。", "先匯款入金、加碼，或用指定平台投資。", "帳面有獲利，但提領時又要再繳費。"],
+    warnings: ["保證高獲利或宣稱穩賺不賠", "陌生人把你拉進投資群組或要求下載不明 App", "要求匯入指定帳戶或不斷加碼", "要領回本金時又要求先繳費"],
+    safeActions: ["不要點陌生投資連結，也不要匯款或交出帳戶資料。", "自己查詢合法金融業者和投資資訊，別只相信群組截圖。", "先和家人、銀行或 165 確認。"],
+    sourceName: "內政部警政署 165 全民防騙網－假投資詐騙手法", sourceUrl: "https://165.npa.gov.tw/article/9/9", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
+  {
+    slug: "fake-prosecutor", title: "假檢警", description: "有人假冒警察或檢察官，說你涉案，要你保密或交出錢財。", difficulty: "入門 · 約 5 分鐘", symbol: "警", tone: "rose",
+    opening: "這裡是警察局，你的資料涉及案件，現在需要你配合確認。", pressure: "案件不能告訴家人，請依照電話指示處理帳戶。",
+    phrases: ["你涉及刑案，現在要配合調查。", "這件事不能告訴家人，否則會影響辦案。", "把錢轉到安全帳戶，或依電話操作 ATM／網路銀行。"],
+    warnings: ["用刑案或遭逮捕等說法讓你害怕", "要求保密、切斷親友聯繫或加入通訊群組", "要求轉帳、交出存摺或操作 ATM／網路銀行"],
+    safeActions: ["公務機關不會要求把錢轉進所謂安全帳戶。", "掛斷電話，不回撥對方提供的號碼。", "自行撥 165 查證；有立即危險請撥 110。"],
+    sourceName: "內政部警政署－常見詐欺六大手法", sourceUrl: "https://police.npa.gov.tw/ch/app/data/doc?detailNo=1183659903135256576&module=wg079&type=s", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
+  {
+    slug: "fake-customer-service", title: "假客服或網購退款", description: "有人假裝平台客服，說訂單或付款有問題，要你點連結或操作帳戶。", difficulty: "入門 · 約 5 分鐘", symbol: "購", tone: "sage",
+    opening: "您好，我是購物平台客服，您的訂單付款設定好像有問題。", pressure: "為了幫您退款，請先點連結並依畫面指示操作網路銀行。",
+    phrases: ["訂單設定錯誤，必須立刻處理。", "要退款請加入客服通訊帳號或點簡訊連結。", "依指示操作 ATM、網路銀行或提供驗證碼才能退款。"],
+    warnings: ["陌生來電或訊息主動聯絡，稱訂單、付款設定有問題", "要求點連結、加私人通訊帳號或下載 App", "要求提供驗證碼、卡號，或操作 ATM／網路銀行"],
+    safeActions: ["先不要點連結，也不要提供密碼、驗證碼或卡片資料。", "自己打開原本使用的購物平台或信用卡背面電話查詢。", "若已操作帳戶，立即聯絡銀行並撥 165。"],
+    sourceName: "內政部警政署刑事警察局－假冒客服與解除分期詐騙", sourceUrl: "https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=19d0bb9c-908d-40fb-81fc-11a8e6522d57", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
+  {
+    slug: "phishing-sms", title: "釣魚簡訊", description: "簡訊假裝是政府或電信通知，催你點連結、補資料或繳費。", difficulty: "入門 · 約 5 分鐘", symbol: "訊", tone: "warm",
+    opening: "您有一筆費用尚未處理，請點簡訊中的連結查看，避免服務受到影響。", pressure: "現在就要完成資料確認，點連結後輸入個人和信用卡資料即可。",
+    phrases: ["假冒政府機關、電信業者或物流通知。", "用欠費、退費、帳戶異常催你立即處理。", "附上陌生連結，要求輸入個人或信用卡資料。"],
+    warnings: ["訊息突然要求你處理欠費、領退款或解除異常", "連結網址看起來陌生或與官方網站不同", "要求輸入密碼、信用卡或其他個人資料"],
+    safeActions: ["不要點連結、回覆訊息或提供個人資料。", "自行開啟官方 App 或輸入熟悉的官方網址查詢。", "不確定時撥 165 詢問；已輸入金融資料則聯絡銀行。"],
+    sourceName: "內政部警政署 165 全民防騙網－如何辨識詐騙釣魚簡訊", sourceUrl: "https://165.npa.gov.tw/article/A/1514", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
+  {
+    slug: "romance-scam", title: "交友詐騙", description: "網路認識的人很快變親密，之後用急難或投資理由向你要錢。", difficulty: "入門 · 約 5 分鐘", symbol: "心", tone: "rose",
+    opening: "認識你之後，我覺得我們特別投緣。最近我有一個投資機會想和你分享。", pressure: "我遇到一點急事，需要你幫忙匯款。先別跟家人說，他們不會了解。",
+    phrases: ["短時間內說想交往、談結婚或說你是唯一懂他的人。", "以急難、旅費、包裹或投資為由借錢。", "要求保密、避免視訊或不讓你和親友討論。"],
+    warnings: ["剛認識不久就快速建立親密關係", "沒見過面就以急難、投資等理由要求匯款", "不讓你查證身分，或要求對親友保密"],
+    safeActions: ["不要匯款、買點數或提供帳戶資料。", "不要因為感情壓力保密；找信任的人討論並查證身分。", "保留對話紀錄，有疑問撥 165 詢問。"],
+    sourceName: "內政部警政署刑事警察局－假愛情交友", sourceUrl: "https://www.cib.npa.gov.tw/ch/app/data/doc?detailNo=1909&module=wg116&serno=064fe6c9-ae2c-40d2-a7df-2e5a4223091f", updatedAt: "2026-11-30",
+    decisions: commonDecisionSet,
+  },
 ];
+
 export const dimensions = [["風險辨識",86],["冷靜判斷",78],["個資保護",92],["查證能力",84],["拒絕能力",76],["求助能力",74]] as const;
-export const historyRecords = [{title:"假親友借錢",date:"2026 年 11 月 19 日",score:82,change:"+8"},{title:"假投資",date:"2026 年 11 月 16 日",score:74,change:"+5"},{title:"假檢警",date:"2026 年 11 月 12 日",score:69,change:"初次"}];
+export const historyRecords = [{title:"假冒親友借錢",date:"2026 年 11 月 19 日",score:82,change:"+8"},{title:"假投資",date:"2026 年 11 月 16 日",score:74,change:"+5"},{title:"假檢警",date:"2026 年 11 月 12 日",score:69,change:"初次"}];
