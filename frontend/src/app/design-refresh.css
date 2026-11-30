@@ -1311,7 +1311,18 @@ h2, h3 { font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 700; l
   .training-mission-bar > :last-child { padding-inline: 12px; }
 }
 
-@media (max-width: 820px), (max-height: 550px) and (pointer: coarse) {
+.chat.game-chat.line-training-chat {
+  height: auto;
+  min-height: min(660px, calc(100svh - 110px));
+}
+
+.line-training-chat .chat-body {
+  min-height: 220px;
+  max-height: 480px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px), (max-height: 550px) {
   .chat.game-chat.line-training-chat {
     height: auto;
     min-height: 0;
@@ -1319,6 +1330,8 @@ h2, h3 { font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 700; l
 
   .line-training-chat .chat-body {
     flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
     overflow: visible;
     overflow-wrap: anywhere;
   }
