@@ -227,7 +227,7 @@ useEffect(() => {
 
     <div className="training-game-layout"><aside className="mission-side"><div className="shield-status"><span><ShieldIcon/></span><div><small>本次進度</small><strong>{phaseLabels[phase]}</strong></div></div><ol>{["閱讀一段來話", "選擇你的回應", "完成三輪對話", "看看警訊與做法"].map((label, index) => { const complete = phase === "complete" || (phase === "analyzing" && index < 3) || (phase === "replying" && index < 2) || (phase === "choosing" && index === 0); return <li className={complete ? "done" : ""} key={label}><span>{complete ? "✓" : index + 1}</span>{label}</li>; })}</ol><p className="training-mode-note">這是依公開防詐資訊編寫的虛構練習，不會使用真實個資。</p></aside>
 
-      <section className="chat game-chat">
+      <section className="chat game-chat line-training-chat">
         <div className="chat-head">
           <button className="chat-back" type="button" aria-label="離開聊天室" onClick={() => router.push("/scenarios?interface=chat")}>‹</button>
           <div className="chat-contact"><strong>聊天對象</strong><span>{scenario.title} · 虛構練習聊天室</span></div>
@@ -239,7 +239,7 @@ useEffect(() => {
         </div>
         <div className="chat-body" ref={chatBodyRef}>
           {phase === "loading" && <p>正在準備「{scenario.title}」的練習對話…</p>}
-          {phase !== "analyzing" && phase !== "complete" && conversationTurns.map((turn, index) => <div className="conversation-turn" key={`${index}-${turn.speaker}`}><div className={`speaker-label ${turn.speaker === "user" ? "user-label" : ""}`}><span>{turn.speaker === "user" ? "我" : "來"}</span>{turn.speaker === "user" ? "你的回答" : index === 0 ? "來話方" : "來話方的回覆"}{turn.speaker === "caller" && speechSupported && <button className="speech-inline" type="button" onClick={() => toggleSpeech(turn.text)} aria-label={`${speakingText === turn.text ? "停止" : "朗讀"}這則來話`}>{speakingText === turn.text ? "停止" : "朗讀"}</button>}</div><div className={`bubble ${turn.speaker === "user" ? "user" : "attacker"}`}>{turn.text}</div></div>)}
+          {phase !== "analyzing" && phase !== "complete" && conversationTurns.map((turn, index) => <div className="conversation-turn" key={`${index}-${turn.speaker}`}><div className={`speaker-label ${turn.speaker === "user" ? "user-label" : ""}`}><span>{turn.speaker === "user" ? "我" : "來"}</span>{turn.speaker === "user" ? "你的回答" : index === 0 ? "來話方" : "來話方的回覆"}</div><div className={`bubble ${turn.speaker === "user" ? "user" : "attacker"}`}>{turn.text}</div></div>)}
           {phase === "replying" && <div className="conversation-turn typing-turn"><div className="speaker-label"><span>來</span>來話方正在輸入</div><div className="bubble attacker typing-bubble" role="status" aria-live="polite" aria-label="來話方正在輸入"><span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/></div></div>}
           {phase === "analyzing" && <TrainingAnalysisProgress />}
           {phase === "complete" && <TrainingCompletion title={scenario.title}

@@ -11,6 +11,7 @@ import type { Scenario } from "@/lib/demo-data";
 import { dashboardSource, type SimulationExercise } from "@/lib/simulation-cases";
 import { postTraining, type TrainingAnalysis, type TrainingTurn } from "@/lib/training-analysis";
 import { appendTrainingHistory } from "@/lib/training-history";
+import { speakText, stopSpeech } from "@/lib/tts";
 import styles from "./scam-simulation.module.css";
 
 export function ScamSimulation({ scenario, exercise }: {
@@ -26,6 +27,7 @@ export function ScamSimulation({ scenario, exercise }: {
   const [retry, setRetry] = useState<(() => void) | null>(null);
   const [accountTab, setAccountTab] = useState<"assets" | "funds">("assets");
   const [showInbox, setShowInbox] = useState(false);
+  const [activeReading, setActiveReading] = useState<string | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const investment = exercise.interfaceId === "investment";
@@ -44,6 +46,26 @@ export function ScamSimulation({ scenario, exercise }: {
 
   const opening = investment ? exercise.prompt : exercise.preview;
 
+  useEffect(() => stopSpeech, []);
+
+  function readingButton(id: string, text: string, label: string) {
+    const reading = activeReading === id;
+    return (
+      <button className={styles.readButton} type="button"
+        aria-label={`${reading ? "停止朗讀" : "朗讀"}${label}`} onClick={() => {
+          if (reading) {
+            stopSpeech();
+            setActiveReading(null);
+            return;
+          }
+          setActiveReading(id);
+          void speakText(text, () => setActiveReading(null));
+        }}>
+        {reading ? "停止" : "朗讀"}
+      </button>
+    );
+  }
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -52,6 +74,7 @@ export function ScamSimulation({ scenario, exercise }: {
         action: "start", scenarioSlug: scenario.slug, simulation: true, caseId: sourceCase?.caseId,
       });
       setGeneratedChoices(session.choices);
+      if (!investment) void speakText(exercise.preview);
     });
   // The component is remounted when the exercise changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,6 +129,8 @@ export function ScamSimulation({ scenario, exercise }: {
   }
 
   function choose(choice: string, opensLink = false) {
+    stopSpeech();
+    setActiveReading(null);
     const choices = opensLink && !generatedChoices.includes(choice)
       ? [choice, ...generatedChoices.slice(0, 3)]
       : generatedChoices;
@@ -120,11 +145,13 @@ export function ScamSimulation({ scenario, exercise }: {
         selectedChoice: choice, turns: transcript, round: round + 1,
       });
       if (opensLink) setOpened(true);
+      const replyText = opensLink ? `${exercise.prompt} ${reply}`.slice(0, 400) : reply;
       const next: TrainingTurn[] = [
-        ...transcript, { speaker: "caller", text: opensLink ? `${exercise.prompt} ${reply}`.slice(0, 400) : reply },
+        ...transcript, { speaker: "caller", text: replyText },
       ];
       setTurns(next);
       setGeneratedChoices(nextChoices);
+      void speakText(replyText);
       if (round === 2) await evaluate(next, choice);
     });
   }
@@ -206,7 +233,10 @@ export function ScamSimulation({ scenario, exercise }: {
                       <div><dt>現金餘額</dt><dd>NT$3,000</dd></div>
                       <div><dt>可申請出金</dt><dd>NT$3,000</dd></div>
                     </dl>
-                    <button className="button button-primary" type="button" onClick={() => setOpened(true)}>{exercise.openLabel}</button>
+                    <button className="button button-primary" type="button" onClick={() => {
+                      setOpened(true);
+                      void speakText(exercise.prompt);
+                    }}>{exercise.openLabel}</button>
                   </>
                 )}
               </>
@@ -255,9 +285,12 @@ export function ScamSimulation({ scenario, exercise }: {
                   <section className={styles.smsChoices} aria-label="選擇你的回應">
                     <strong>第 {round + 1} 輪：你會怎麼回應？</strong>
                     {generatedChoices.map((choice, index) => (
-                      <button key={index} type="button" className="button button-secondary" onClick={() => choose(choice)}>
-                        {String.fromCharCode(65 + index)}．{choice}
-                      </button>
+                      <div className={styles.readable} key={index}>
+                        <button type="button" className={`button button-secondary ${styles.choiceButton}`} onClick={() => choose(choice)}>
+                          {String.fromCharCode(65 + index)}．{choice}
+                        </button>
+                        {readingButton(`choice-${round}-${index}`, choice, `選項 ${String.fromCharCode(65 + index)}`)}
+                      </div>
                     ))}
                   </section>
                 )}

@@ -304,3 +304,36 @@
 
 .inboxRow > span:first-child { display: grid; gap: 0.3rem; }
 
+.readable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.readable .readButton {
+  min-height: 44px;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #c4d1db;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #234d6a;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.choiceButton { text-align: left; }
+
+@media (max-width: 600px) {
+  .investmentPhone { border-radius: 20px; }
+  .screen { padding: 0.8rem; }
+  .screen :global(.button) {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    line-height: 1.45;
+    white-space: normal;
+  }
+}
+
