@@ -337,7 +337,7 @@ h3 { font-size: 24px; line-height: 1.4; }
   .section { height: auto; min-height: 0; padding: 72px 0; }
   .scenario-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scenario-cards .card { min-height: 340px; }
-  .method-section { grid-template-columns: 1fr; gap: 34px; padding: 72px 24px; }
+  .method-section { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 72px; }
   .mission-header { grid-template-columns: 1fr; gap: 20px; }
   .mission-grid { grid-template-columns: 1fr; }
   .mission-card { grid-template-columns: 190px 1fr; }
@@ -386,7 +386,7 @@ h3 { font-size: 24px; line-height: 1.4; }
   .section-head h2, .method-section h2 { font-size: 32px; }
   .section-head > p { font-size: 16px; }
   .card-top { margin-bottom: 24px; }
-  .method-section { width: 100vw; gap: 26px; padding: 64px 18px; }
+  .method-section { gap: 26px; padding-block: 64px; }
   .ability-panel { padding: 20px; }
   .ability-head strong { font-size: 38px; }
   .ability-row { grid-template-columns: 94px minmax(60px, 1fr) 30px; gap: 8px; font-size: 14px; }
@@ -474,6 +474,22 @@ h3 { font-size: 24px; line-height: 1.4; }
 .scam-source a, .scam-reveal a, .report-ai-analysis a { color: #5d493a; text-decoration: underline; text-underline-offset: 3px; }
 .scam-guide-action { min-height: 58px; margin-top: 6px; font-size: 19px; }
 .scam-guide-note { color: var(--muted); font-size: 16px; }
+.practice-scenario-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 18px;
+}
+.practice-scenario-link p { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+.practice-scenario-link:hover, .practice-scenario-link:focus-visible { background: #dcecc9; }
+@media (min-width: 1025px) {
+  .main-nav .mobile-learn-link { display: none; }
+}
 .scam-practice-grid .mission-visual { background: #f5eccd; }
 .scam-practice-grid .mission-content { min-height: 270px; }
 .scam-reveal { margin-top: 24px; padding: clamp(22px, 4vw, 36px); }
@@ -667,7 +683,24 @@ h2, h3 { font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 700; l
 .scenario-cards .sage, .mission-card:nth-child(3) .mission-visual { background: #dcecc9 !important; }
 .scenario-cards .warm, .mission-card:nth-child(2) .mission-visual { background: #fff1a8 !important; }
 .scenario-cards .rose, .mission-card:nth-child(1) .mission-visual { background: #f9e0d9 !important; }
-.method-section { background: #dcecc9; }
+.method-section.section {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 0;
+  margin-inline: 0;
+  padding-inline: 0;
+  background: #dcecc9;
+}
+
+.method-section.section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  box-shadow: 0 0 0 100vmax #dcecc9;
+  clip-path: inset(0 -100vmax);
+  content: "";
+}
 .ability-panel { border: 0; border-top: 2px solid var(--action); border-radius: 0; background: var(--surface); box-shadow: none; }
 .ability-row i, .mission-progress > i, .calm-meter i { background: #d4dfcc; }
 .ability-row i b, .mission-progress > i b, .calm-meter i b, .dynamic-score-bars i b { background: var(--action); }
@@ -726,7 +759,6 @@ h2, h3 { font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 700; l
   .hero-stage { background: #efe9dd; }
   .section { padding-top: 68px; padding-bottom: 68px; }
   .scenario-cards .card { min-height: 280px; padding: 22px 8px; }
-  .method-section { padding-left: 18px; padding-right: 18px; }
   .mission-grid { gap: 14px; }
   .mission-visual { min-height: 136px; }
   .mission-content { padding: 20px; }
@@ -1260,4 +1292,52 @@ h2, h3 { font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 700; l
   .game-chat .chat-back { width: 28px; }
   .game-chat .chat-tools { gap: 10px; }
   .game-chat .chat-tools svg { width: 19px; height: 19px; }
+}
+
+@media (max-width: 900px) {
+  .training-mission-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding-block: 10px;
+  }
+
+  .training-mission-bar > :last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .training-mission-bar > :last-child { padding-inline: 12px; }
+}
+
+.chat.game-chat.line-training-chat {
+  height: auto;
+  min-height: min(660px, calc(100svh - 110px));
+}
+
+.line-training-chat .chat-body {
+  min-height: 220px;
+  max-height: 480px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px), (max-height: 550px) {
+  .chat.game-chat.line-training-chat {
+    height: auto;
+    min-height: 0;
+  }
+
+  .line-training-chat .chat-body {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .line-training-chat .generated-choice-list {
+    max-height: none;
+    overflow: visible;
+  }
 }

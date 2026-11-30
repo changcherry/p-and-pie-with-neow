@@ -13,3 +13,4 @@ backend/vendor/
 backend/storage/logs/*.log
 .taste-skill/chrome-*/
 shots/
+/data/165-cases*.json

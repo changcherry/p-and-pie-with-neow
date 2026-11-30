@@ -1,4 +1,5 @@
 import { scenarios } from "@/lib/demo-data";
+import { findSimulationCase } from "@/lib/simulation-cases";
 
 export const runtime = "nodejs";
 
@@ -61,23 +62,41 @@ export async function POST(request: Request) {
   }
   const scenario = scenarios.find((item) => item.slug === body.scenarioSlug);
   if (!scenario) return Response.json({ error: "找不到指定的訓練主題。" }, { status: 400 });
+  const exercise = body.simulation === true
+    ? findSimulationCase(scenario.slug, typeof body.caseId === "string" ? body.caseId : undefined)
+    : undefined;
+  if (body.simulation === true && !exercise) return Response.json({ error: "找不到指定的模擬案例。" }, { status: 400 });
+  const caseTitle = exercise?.caseId ? exercise.caseTitle : scenario.title;
+  const simulation = exercise && {
+    interface: exercise.appName,
+    context: exercise.context,
+    initialMessage: exercise.preview,
+    coreRequest: exercise.prompt,
+    warning: exercise.warning,
+    instruction: "使用者已看過模擬畫面。接續顯示的內容，讓使用者練習回應；維持指定的 App 與已知案例，不增加其他要求。",
+  };
   if (!getConfig()) return Response.json({ error: "伺服器尚未設定模型網址、API key 或模型名稱。" }, { status: 503 });
 
   try {
     if (body.action === "start") {
       const conversationType = "scam";
-      const generated = await callModel(startPrompt, JSON.stringify({
-        scamType: scenario.title,
-        commonPhrases: scenario.phrases,
-        keyWarnings: scenario.warnings,
-        safeActions: scenario.safeActions,
+      const visibleOpening = exercise && (exercise.interfaceId === "investment" ? exercise.prompt : exercise.preview);
+      const generated = await callModel(startPrompt + (visibleOpening
+        ? "\n模擬 App 的第一則內容已提供在 visibleOpening，請以該內容為準設計四個回應選項。"
+        : ""), JSON.stringify({
+        scamType: caseTitle,
+        commonPhrases: exercise ? [exercise.prompt] : scenario.phrases,
+        keyWarnings: exercise ? [exercise.warning] : scenario.warnings,
+        safeActions: exercise?.caseId ? exercise.safeActions : scenario.safeActions,
+        simulation,
+        visibleOpening,
         targetConversationType: conversationType,
         audience: "臺灣長者，使用繁體中文",
       }));
       if (generated.conversationType !== conversationType || typeof generated.opening !== "string" || generated.opening.length < 8 || generated.opening.length > 260 || !isStringArray(generated.choices) || generated.choices.length !== 4 || generated.choices.some((choice) => choice.length < 2 || choice.length > 120)) {
         return Response.json({ error: "模型產生的情境格式不正確，請重新產生。" }, { status: 502 });
       }
-      return Response.json({ session: { scenarioSlug: scenario.slug, title: scenario.title, conversationType, opening: generated.opening, choices: generated.choices } }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ session: { scenarioSlug: scenario.slug, title: caseTitle, conversationType, opening: visibleOpening || generated.opening, choices: generated.choices } }, { headers: { "Cache-Control": "no-store" } });
     }
 
     if (body.action === "reply") {
@@ -86,9 +105,10 @@ export async function POST(request: Request) {
         return Response.json({ error: "對話資料不完整或選項無效，請重新開始情境。" }, { status: 400 });
       }
       const generated = await callModel(replyPrompt, JSON.stringify({
-        topic: scenario.title,
-        commonPhrases: scenario.phrases,
-        keyWarnings: scenario.warnings,
+        topic: caseTitle,
+        commonPhrases: exercise ? [exercise.prompt] : scenario.phrases,
+        keyWarnings: exercise ? [exercise.warning] : scenario.warnings,
+        simulation,
         conversationType: "scam",
         opening,
         conversationHistory: turns,
