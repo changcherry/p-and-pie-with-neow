@@ -50,6 +50,7 @@ function Training() {
   const [rewardIds, setRewardIds] = useState<string[]>([]);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speakingText, setSpeakingText] = useState("");
+  const chatBodyRef = useRef<HTMLDivElement>(null);
 
 useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -61,6 +62,12 @@ useEffect(() => {
       stopKokoroSpeech();
     };
   }, []);
+
+  useEffect(() => {
+    const chatBody = chatBodyRef.current;
+    if (!chatBody) return;
+    chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+  }, [conversationTurns, phase]);
 
   function stopSpeech() {
     stopKokoroSpeech();
@@ -215,12 +222,20 @@ useEffect(() => {
 
     <div className="training-game-layout"><aside className="mission-side"><div className="shield-status"><span><ShieldIcon/></span><div><small>本次進度</small><strong>{phaseLabels[phase]}</strong></div></div><ol>{["閱讀一段來話", "選擇你的回應", "完成三輪對話", "看看警訊與做法"].map((label, index) => { const complete = phase === "complete" || (phase === "analyzing" && index < 3) || (phase === "replying" && index < 2) || (phase === "choosing" && index === 0); return <li className={complete ? "done" : ""} key={label}><span>{complete ? "✓" : index + 1}</span>{label}</li>; })}</ol><p className="training-mode-note">這是依公開防詐資訊編寫的虛構練習，不會使用真實個資。</p></aside>
 
-      <section className="chat game-chat" aria-busy={phase === "analyzing"}><div className="chat-head"><div><strong>情境對話</strong><span>主題：{scenario.title} · 虛構練習</span></div><span>{phase === "choosing" || phase === "replying" ? `第 ${Math.min(3, completedRounds + (phase === "replying" ? 1 : 1))} / 3 輪` : phaseLabels[phase]}</span></div>
-        <div className="chat-body">
+      <section className="chat game-chat" aria-busy={phase === "analyzing"}>
+        <div className="chat-head">
+          <button className="chat-back" type="button" aria-label="離開聊天室" onClick={() => router.push("/scenarios")}>‹</button>
+          <div className="chat-contact"><strong>聊天對象</strong><span>{scenario.title} · 虛構練習聊天室</span></div>
+          <div className="chat-tools" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7.2 3.8 10 7.6 8.2 9.7c1.1 2.3 2.9 4.1 5.2 5.2l2.1-1.8 3.8 2.8-.7 3.4c-.2.9-1.1 1.5-2 1.4C9.8 19.8 4.2 14.2 3.3 7.4c-.1-.9.5-1.8 1.4-2z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </div>
+        </div>
+        <div className="chat-body" ref={chatBodyRef}>
           {phase === "loading" && <p>正在準備「{scenario.title}」的練習對話…</p>}
           {conversationTurns.map((turn, index) => <div className="conversation-turn" key={`${index}-${turn.speaker}`}><div className={`speaker-label ${turn.speaker === "user" ? "user-label" : ""}`}><span>{turn.speaker === "user" ? "我" : "來"}</span>{turn.speaker === "user" ? "你的回答" : index === 0 ? "來話方" : "來話方的回覆"}{turn.speaker === "caller" && speechSupported && <button className="speech-inline" type="button" onClick={() => toggleSpeech(turn.text)} aria-label={`${speakingText === turn.text ? "停止" : "朗讀"}這則來話`}>{speakingText === turn.text ? "停止" : "朗讀"}</button>}</div><div className={`bubble ${turn.speaker === "user" ? "user" : "attacker"}`}>{turn.text}</div></div>)}
           {phase === "replying" && <div className="conversation-turn typing-turn"><div className="speaker-label"><span>來</span>來話方正在輸入</div><div className="bubble attacker typing-bubble" role="status" aria-live="polite" aria-label="來話方正在輸入"><span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/></div></div>}
-          {phase === "choosing" && session && <div className="generated-choice-list"><strong>第 {completedRounds + 1} 輪：你會怎麼回應？</strong>{session.choices.map((choice, index) => <div className="choice-row" key={`${index}-${choice}`}><button className="choice-select" type="button" onClick={() => { stopSpeech(); void chooseAnswer(choice); }}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>{speechSupported && <button className="choice-speak" type="button" onClick={() => toggleSpeech(choice)} aria-label={`${speakingText === choice ? "停止" : "朗讀"}選項 ${String.fromCharCode(65 + index)}`}>{speakingText === choice ? "停止" : "朗讀"}</button>}</div>)}</div>}
           {phase === "analyzing" && <section className="analysis-progress" role="status" aria-live="polite" aria-label="正在整理這次練習">
             <div className="analysis-progress-heading"><span className="analysis-cat" aria-hidden="true"><Image className="analysis-cat-frame" src="/brand/waiting-cat-1.png" alt="" width={72} height={72}/><Image className="analysis-cat-frame" src="/brand/waiting-cat-2.png" alt="" width={72} height={72}/><Image className="analysis-cat-frame" src="/brand/waiting-cat-3.png" alt="" width={72} height={72}/></span><div><strong>對話完成，正在整理練習回饋</strong><p>稍等一下，馬上會看到這種情況的警訊和應對方法。</p></div></div>
             <div className="analysis-progress-track" role="progressbar" aria-label="回饋整理進度" aria-valuetext="處理中"><span className="analysis-progress-fill"/><span className="analysis-fish" aria-hidden="true"><Image src="/brand/loading-fish.png" alt="" width={84} height={49}/></span></div>
@@ -229,6 +244,8 @@ useEffect(() => {
           </section>}
           {phase === "complete" && <section className="dynamic-analysis scam-reveal" aria-live="polite"><p className="eyebrow">練習完成</p><h2>這次是「{scenario.title}」的詐騙情境。</h2><p>{analysis?.responseFeedback ?? "回想一下這三輪對話中的要求，先停下來查證，並找信任的人一起確認。"}</p><div><h3>對話中的警訊</h3><ul>{scenario.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div><div><h3>遇到時可以這樣做</h3><ol>{scenario.safeActions.map((action) => <li key={action}>{action}</li>)}</ol></div><small>資料來源：<a href={scenario.sourceUrl} target="_blank" rel="noreferrer">{scenario.sourceName}</a> · 整理日期：{scenario.updatedAt}</small></section>}
         </div>
+        {phase === "choosing" && session && <div className="generated-choice-list"><strong>第 {completedRounds + 1} 輪：你會怎麼回應？</strong>{session.choices.map((choice, index) => <div className="choice-row" key={`${index}-${choice}`}><button className="choice-select" type="button" onClick={() => { stopSpeech(); void chooseAnswer(choice); }}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>{speechSupported && <button className="choice-speak" type="button" onClick={() => toggleSpeech(choice)} aria-label={`${speakingText === choice ? "停止" : "朗讀"}選項 ${String.fromCharCode(65 + index)}`}>{speakingText === choice ? "停止" : "朗讀"}</button>}</div>)}</div>}
+        {(phase === "choosing" || phase === "replying" || phase === "analyzing") && <div className="chat-compose" aria-hidden="true"><span className="compose-add">＋</span><span className="compose-placeholder">{phase === "choosing" ? "請點選上方選項回覆" : phase === "replying" ? "對方正在輸入…" : "正在整理練習回饋…"}</span><span className="compose-emoji">☺</span><span className="compose-mic">♩</span></div>}
         {phase === "error" && <div className="decision"><p role="alert">{error}</p>{errorStage === "start" ? <button className="button button-primary" onClick={() => void startSession()}>重新準備情境</button> : errorStage === "reply" ? <button className="button button-primary" onClick={() => void chooseAnswer(selectedChoice)}>重試對話回覆</button> : <button className="button button-primary" onClick={() => void evaluate(conversationTurns, selectedChoice)}>重試整理回饋</button>}</div>}
         {phase === "complete" && <div className="decision"><button className="button button-primary" onClick={() => router.push("/report")}>查看這次練習紀錄</button></div>}
       </section>
