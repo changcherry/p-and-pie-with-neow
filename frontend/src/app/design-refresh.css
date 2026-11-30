@@ -1536,3 +1536,9 @@ h1 { font-weight: 900; }
 .game-training .chat.game-chat:not(.line-training-chat) [class*="choiceButton"] { min-height: 48px; padding: 8px 12px; font-size: 17px; line-height: 1.45; text-align: left; }
 .game-training .chat.game-chat:not(.line-training-chat) .scam-reveal { padding: 18px 16px; border: 0; border-radius: 4px; }
 .game-training .chat.game-chat:not(.line-training-chat) .scam-reveal h2 { font-size: 24px; line-height: 1.35; font-weight: 900; }
+
+/* LINE 模擬框：四個角一致——外框 32px，內層頂列與最底列跟著內框圓角 24px */
+.chat.game-chat.line-training-chat { border-radius: 32px; }
+.chat.game-chat.line-training-chat .chat-head { border-radius: 24px 24px 0 0; }
+.chat.game-chat.line-training-chat > :last-child { border-radius: 0 0 24px 24px; }
+.chat.game-chat.line-training-chat .chat-compose { border-radius: 0 0 24px 24px; }
