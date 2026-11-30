@@ -10,7 +10,7 @@ export default function Home() {
         <div className="hero-kicker"><span>可信資料整理</span><span>6 種常見情況</span></div>
         <h1>先認識詐騙，<br/>再練習怎麼應對</h1>
         <p className="lead">用生活中常見的話術練習：先停下來、自己查證，也可以找信任的人一起確認。</p>
-        <div className="actions"><Link className="button button-primary" href="/learn">認識詐騙 <span aria-hidden="true">→</span></Link><Link className="button button-secondary" href="/scenarios">開始情境練習</Link></div>
+        <div className="actions"><Link className="button button-primary" href="/learn">認識詐騙</Link><Link className="button button-secondary" href="/practice">選擇練習介面 <span aria-hidden="true">→</span></Link></div>
         <p className="fact"><ShieldIcon/> 練習情境依警政署 165 等公開防詐資訊整理。</p>
       </div>
       <div className="hero-stage" aria-label="假親友借錢實境訓練預覽" role="img" data-visual>
@@ -30,7 +30,7 @@ export default function Home() {
     </section>
     <section className="scenario-section section" id="scenarios">
       <div className="section-head"><div><p className="eyebrow">六種常見情況</p><h2>不同話術，同一個安全原則</h2></div><p>遇到催促、恐嚇或誘惑時，先停止操作，再查證與求助。</p></div>
-      <div className="cards scenario-cards">{scenarios.map((scenario,index)=><Link className="card scenario-card" href={`/learn?scenario=${scenario.slug}`} key={scenario.slug}><div className="card-top" data-visual><span className="scenario-index">0{index+1}</span><span className={`symbol ${scenario.tone}`}>{scenario.symbol}</span></div><small>常見情況</small><h3>{scenario.title}</h3><p>{scenario.description}</p><span className="card-action">先認識，再練習 <b aria-hidden="true">→</b></span></Link>)}</div>
+      <div className="cards scenario-cards">{scenarios.map((scenario,index)=><Link className="card scenario-card" href="/practice" key={scenario.slug}><div className="card-top" data-visual><span className="scenario-index">0{index+1}</span><span className={`symbol ${scenario.tone}`}>{scenario.symbol}</span></div><small>常見情況</small><h3>{scenario.title}</h3><p>{scenario.description}</p><span className="card-action">選介面，再來練習 <b aria-hidden="true">→</b></span></Link>)}</div>
     </section>
     <section className="method-section section">
       <div className="method-copy"><p className="eyebrow">練習留下記錄</p><h2>看清對話裡的警訊</h2><p>每次練習結束，都會說明這是哪一種詐騙、對話出現了哪些警訊，以及可以採取哪些安全做法。</p><Link className="button button-secondary" href="/report">查看練習報告</Link></div>
