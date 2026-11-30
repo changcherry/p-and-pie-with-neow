@@ -1,0 +1,306 @@
+.appBar {
+  background: #26362e;
+  color: white;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem;
+}
+
+.screen > * { flex-shrink: 0; min-width: 0; }
+
+.screen h2,
+.screen p {
+  margin: 0;
+}
+
+.notice {
+  border-radius: 0.8rem;
+  background: #edf3ee;
+  padding: 1rem;
+  font-size: 1.15rem;
+}
+
+.selectedResponse {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.4rem 0.15rem;
+  color: #244b3d;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.selectedResponse small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.responseCheck {
+  display: grid;
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e1efe7;
+  font-size: 0.9rem;
+}
+
+.investmentPhone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 25px;
+  background: #f4f7fb;
+  color: #162634;
+}
+
+.statusBar,
+.investmentPhone .appBar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 1.2rem;
+  background: #132e4a;
+  color: #fff;
+}
+
+.statusBar {
+  justify-content: space-between;
+  padding-top: 0.65rem;
+  font-size: 0.8rem;
+}
+
+.investmentPhone .appBar small {
+  margin-left: auto;
+  color: #d7e6f6;
+  font-size: 0.8rem;
+}
+
+.appBar button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid #7992aa;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+}
+
+.investmentPhone .screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.analysisScreen :global(.analysis-progress) { margin-top: 0; }
+
+.investmentPhone .screen h2 {
+  font-size: 1.4rem;
+  color: #162634;
+}
+
+.investmentPhone .screen :global(.button-primary) {
+  background: #19558b;
+  color: #fff;
+}
+
+.balance {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.2rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #143355, #215e8a);
+  color: #fff;
+}
+
+.balance strong {
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.gain {
+  color: #ffccc7;
+}
+
+.assetDetails {
+  margin: 0;
+  padding: 0.15rem 0.85rem;
+  border: 1px solid #d9e2ed;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.assetDetails div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.7rem;
+  padding-block: 0.7rem;
+}
+
+.assetDetails div + div { border-top: 1px solid #d9e2ed; }
+.assetDetails dd { margin: 0; font-weight: 700; }
+
+.accountTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid #d9e2ed;
+}
+
+.accountTabs button {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #324b61;
+  font: inherit;
+}
+
+.accountTabs button[aria-pressed="true"] {
+  border-color: #19558b;
+  color: #19558b;
+  font-weight: 700;
+}
+
+.holdings {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border: 1px solid #d9e2ed;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.holdings > div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.8rem;
+}
+
+.holdings > div:nth-child(even) { text-align: right; }
+.holdings > div:nth-child(n+3) { border-top: 1px solid #d9e2ed; }
+.holdings small { color: #526377; }
+.holdings > div:nth-child(even) small { color: #a13531; }
+
+.homeIndicator {
+  width: 6rem;
+  height: 0.25rem;
+  margin: 0.5rem auto 0.65rem;
+  border-radius: 1rem;
+  background: #526377;
+}
+
+.smsPhone { background: #fff; }
+
+.smsPhone .statusBar,
+.smsHeader {
+  background: #f7f8fa;
+  color: #202942;
+}
+
+.smsHeader {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 1rem 0.85rem;
+  border-bottom: 1px solid #e1e5ef;
+}
+
+.smsHeader button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #19558b;
+  font: inherit;
+}
+
+.smsHeader small,
+.smsTime,
+.inboxRow small { color: #596478; }
+
+.smsThread {
+  padding-block: 0.3rem;
+}
+
+.smsTime { text-align: center; font-size: 0.85rem; }
+
+.smsThread .smsContext {
+  margin-bottom: 0.9rem;
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  background: #f7f8fa;
+  color: #324b61;
+}
+
+.smsChoices {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e1e5ef;
+}
+
+.smsChoices :global(.button) { white-space: normal; }
+
+.smsBubble {
+  width: fit-content;
+  max-width: 92%;
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.2rem 1.2rem 1.2rem 0.25rem;
+  background: #e9edf4;
+}
+
+.smsBubble button,
+.emailMessage button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #19558b;
+  text-align: left;
+  text-decoration: underline;
+  font: inherit;
+}
+
+.emailMessage {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid #e1e5ef;
+  border-radius: 0.65rem;
+}
+
+.emailMessage .emailSender {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #e1e5ef;
+  color: #596478;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.inboxRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid #e1e5ef;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #202942;
+  text-align: left;
+  font: inherit;
+}
+
+.inboxRow > span:first-child { display: grid; gap: 0.3rem; }
+

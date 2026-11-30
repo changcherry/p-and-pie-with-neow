@@ -2,9 +2,12 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import { TrainingAnalysisProgress } from "@/components/training-analysis-progress";
+import { TrainingCompletion, TrainingReportLink } from "@/components/training-completion";
 import { AppShell } from "@/components/app-shell";
 import { ShieldIcon } from "@/components/icons";
+import { ScamSimulation } from "@/components/scam-simulation";
+import { findSimulationCase } from "@/lib/simulation-cases";
 import { scenarios } from "@/lib/demo-data";
 import { completeScenario } from "@/lib/cat-progress";
 import { type SkillScores } from "@/lib/training-score";
@@ -66,7 +69,8 @@ useEffect(() => {
   useEffect(() => {
     const chatBody = chatBodyRef.current;
     if (!chatBody) return;
-    chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+    const showingResult = phase === "analyzing" || phase === "complete";
+    chatBody.scrollTo({ top: showingResult ? 0 : chatBody.scrollHeight, behavior: showingResult ? "instant" : "smooth" });
   }, [conversationTurns, phase]);
 
   function stopSpeech() {
@@ -135,8 +139,6 @@ useEffect(() => {
       });
       const payload = await readPayload(response);
       const result = payload.analysis as Analysis;
-      setAnalysis(result);
-      setPhase("complete");
       const safe = result.answerRiskLevel === "low";
       const badge = result.totalScore >= 80 ? "善盾判斷佳" : result.totalScore >= 60 ? "持續練習" : "再次練習";
       localStorage.setItem("goodshield-ai-analysis", JSON.stringify({ status: "complete", analysis: result }));
@@ -151,6 +153,7 @@ useEffect(() => {
         safe,
         decisionLabel: selected,
         feedback: result.responseFeedback,
+        analysis: result,
         warnings: result.scenarioSignals.map((signal) => signal.name),
         marked: result.scenarioSignals.map((signal) => signal.name),
         calm: result.dimensionScores.calmJudgment,
@@ -167,11 +170,13 @@ useEffect(() => {
       };
       localStorage.setItem("goodshield-result", JSON.stringify(resultPayload));
       appendTrainingHistory({ title: scenario.title, score: result.totalScore, scores: result.dimensionScores, result: resultPayload, analysis: result as unknown as Record<string, unknown> });
+      setAnalysis(result);
+      setPhase("complete");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "暫時無法整理回饋。";
-      localStorage.setItem("goodshield-result", JSON.stringify({ title: scenario.title, scenarioSlug: scenario.slug, scamWarnings: scenario.warnings, safeActions: scenario.safeActions, sourceName: scenario.sourceName, sourceUrl: scenario.sourceUrl, updatedAt: scenario.updatedAt, turns, catRewards: earnedRewards }));
-      localStorage.setItem("goodshield-ai-analysis", JSON.stringify({ status: "error", error: message }));
-      setPhase("complete");
+      setError(message);
+      setErrorStage("analysis");
+      setPhase("error");
     }
   }
 
@@ -218,13 +223,13 @@ useEffect(() => {
   const progressPercent = phase === "complete" ? 100 : phase === "analyzing" ? 90 : phase === "loading" ? 10 : Math.min(80, 25 + completedRounds * 20);
 
   return <AppShell current="情境練習"><div className="inner game-training">
-    <header className="training-mission-bar"><div><span>練習情境</span><strong>{scenario.title}</strong></div><div className="calm-meter"><span>練習進度</span><i><b style={{ width: `${progressPercent}%` }}/></i><strong>{phase === "complete" ? "完成" : "進行中"}</strong></div><button type="button" onClick={() => router.push("/scenarios")}>離開練習</button></header>
+    <header className="training-mission-bar"><div><span>練習情境</span><strong>{scenario.title}</strong></div><div className="calm-meter"><span>練習進度</span><i><b style={{ width: `${progressPercent}%` }}/></i><strong>{phase === "complete" ? "完成" : "進行中"}</strong></div><button type="button" onClick={() => router.push("/scenarios?interface=chat")}>離開練習</button></header>
 
     <div className="training-game-layout"><aside className="mission-side"><div className="shield-status"><span><ShieldIcon/></span><div><small>本次進度</small><strong>{phaseLabels[phase]}</strong></div></div><ol>{["閱讀一段來話", "選擇你的回應", "完成三輪對話", "看看警訊與做法"].map((label, index) => { const complete = phase === "complete" || (phase === "analyzing" && index < 3) || (phase === "replying" && index < 2) || (phase === "choosing" && index === 0); return <li className={complete ? "done" : ""} key={label}><span>{complete ? "✓" : index + 1}</span>{label}</li>; })}</ol><p className="training-mode-note">這是依公開防詐資訊編寫的虛構練習，不會使用真實個資。</p></aside>
 
-      <section className="chat game-chat" aria-busy={phase === "analyzing"}>
+      <section className="chat game-chat">
         <div className="chat-head">
-          <button className="chat-back" type="button" aria-label="離開聊天室" onClick={() => router.push("/scenarios")}>‹</button>
+          <button className="chat-back" type="button" aria-label="離開聊天室" onClick={() => router.push("/scenarios?interface=chat")}>‹</button>
           <div className="chat-contact"><strong>聊天對象</strong><span>{scenario.title} · 虛構練習聊天室</span></div>
           <div className="chat-tools" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></svg>
@@ -234,23 +239,32 @@ useEffect(() => {
         </div>
         <div className="chat-body" ref={chatBodyRef}>
           {phase === "loading" && <p>正在準備「{scenario.title}」的練習對話…</p>}
-          {conversationTurns.map((turn, index) => <div className="conversation-turn" key={`${index}-${turn.speaker}`}><div className={`speaker-label ${turn.speaker === "user" ? "user-label" : ""}`}><span>{turn.speaker === "user" ? "我" : "來"}</span>{turn.speaker === "user" ? "你的回答" : index === 0 ? "來話方" : "來話方的回覆"}{turn.speaker === "caller" && speechSupported && <button className="speech-inline" type="button" onClick={() => toggleSpeech(turn.text)} aria-label={`${speakingText === turn.text ? "停止" : "朗讀"}這則來話`}>{speakingText === turn.text ? "停止" : "朗讀"}</button>}</div><div className={`bubble ${turn.speaker === "user" ? "user" : "attacker"}`}>{turn.text}</div></div>)}
+          {phase !== "analyzing" && phase !== "complete" && conversationTurns.map((turn, index) => <div className="conversation-turn" key={`${index}-${turn.speaker}`}><div className={`speaker-label ${turn.speaker === "user" ? "user-label" : ""}`}><span>{turn.speaker === "user" ? "我" : "來"}</span>{turn.speaker === "user" ? "你的回答" : index === 0 ? "來話方" : "來話方的回覆"}{turn.speaker === "caller" && speechSupported && <button className="speech-inline" type="button" onClick={() => toggleSpeech(turn.text)} aria-label={`${speakingText === turn.text ? "停止" : "朗讀"}這則來話`}>{speakingText === turn.text ? "停止" : "朗讀"}</button>}</div><div className={`bubble ${turn.speaker === "user" ? "user" : "attacker"}`}>{turn.text}</div></div>)}
           {phase === "replying" && <div className="conversation-turn typing-turn"><div className="speaker-label"><span>來</span>來話方正在輸入</div><div className="bubble attacker typing-bubble" role="status" aria-live="polite" aria-label="來話方正在輸入"><span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/></div></div>}
-          {phase === "analyzing" && <section className="analysis-progress" role="status" aria-live="polite" aria-label="正在整理這次練習">
-            <div className="analysis-progress-heading"><span className="analysis-cat" aria-hidden="true"><Image className="analysis-cat-frame" src="/brand/waiting-cat-1.png" alt="" width={72} height={72}/><Image className="analysis-cat-frame" src="/brand/waiting-cat-2.png" alt="" width={72} height={72}/><Image className="analysis-cat-frame" src="/brand/waiting-cat-3.png" alt="" width={72} height={72}/></span><div><strong>對話完成，正在整理練習回饋</strong><p>稍等一下，馬上會看到這種情況的警訊和應對方法。</p></div></div>
-            <div className="analysis-progress-track" role="progressbar" aria-label="回饋整理進度" aria-valuetext="處理中"><span className="analysis-progress-fill"/><span className="analysis-fish" aria-hidden="true"><Image src="/brand/loading-fish.png" alt="" width={84} height={49}/></span></div>
-            <ul><li>整理對話中出現的情況</li><li>對照資料中的主要警訊</li><li>準備安全處理方式</li></ul>
-            <small>整理完成後會自動顯示結果，請先留在此頁面。</small>
-          </section>}
-          {phase === "complete" && <section className="dynamic-analysis scam-reveal" aria-live="polite"><p className="eyebrow">練習完成</p><h2>這次是「{scenario.title}」的詐騙情境。</h2><p>{analysis?.responseFeedback ?? "回想一下這三輪對話中的要求，先停下來查證，並找信任的人一起確認。"}</p><div><h3>對話中的警訊</h3><ul>{scenario.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div><div><h3>遇到時可以這樣做</h3><ol>{scenario.safeActions.map((action) => <li key={action}>{action}</li>)}</ol></div><small>資料來源：<a href={scenario.sourceUrl} target="_blank" rel="noreferrer">{scenario.sourceName}</a> · 整理日期：{scenario.updatedAt}</small></section>}
+          {phase === "analyzing" && <TrainingAnalysisProgress />}
+          {phase === "complete" && <TrainingCompletion title={scenario.title}
+            feedback={analysis?.responseFeedback ?? "回想一下這三輪對話中的要求，先停下來查證，並找信任的人一起確認。"}
+            warnings={scenario.warnings} safeActions={scenario.safeActions} sourceName={scenario.sourceName}
+            sourceUrl={scenario.sourceUrl} sourceDetail={`整理日期：${scenario.updatedAt}`} />}
         </div>
         {phase === "choosing" && session && <div className="generated-choice-list"><strong>第 {completedRounds + 1} 輪：你會怎麼回應？</strong>{session.choices.map((choice, index) => <div className="choice-row" key={`${index}-${choice}`}><button className="choice-select" type="button" onClick={() => { stopSpeech(); void chooseAnswer(choice); }}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>{speechSupported && <button className="choice-speak" type="button" onClick={() => toggleSpeech(choice)} aria-label={`${speakingText === choice ? "停止" : "朗讀"}選項 ${String.fromCharCode(65 + index)}`}>{speakingText === choice ? "停止" : "朗讀"}</button>}</div>)}</div>}
-        {(phase === "choosing" || phase === "replying" || phase === "analyzing") && <div className="chat-compose" aria-hidden="true"><span className="compose-add">＋</span><span className="compose-placeholder">{phase === "choosing" ? "請點選上方選項回覆" : phase === "replying" ? "對方正在輸入…" : "正在整理練習回饋…"}</span><span className="compose-emoji">☺</span><span className="compose-mic">♩</span></div>}
+        {(phase === "choosing" || phase === "replying") && <div className="chat-compose" aria-hidden="true"><span className="compose-add">＋</span><span className="compose-placeholder">{phase === "choosing" ? "請點選上方選項回覆" : "對方正在輸入…"}</span><span className="compose-emoji">☺</span><span className="compose-mic">♩</span></div>}
         {phase === "error" && <div className="decision"><p role="alert">{error}</p>{errorStage === "start" ? <button className="button button-primary" onClick={() => void startSession()}>重新準備情境</button> : errorStage === "reply" ? <button className="button button-primary" onClick={() => void chooseAnswer(selectedChoice)}>重試對話回覆</button> : <button className="button button-primary" onClick={() => void evaluate(conversationTurns, selectedChoice)}>重試整理回饋</button>}</div>}
-        {phase === "complete" && <div className="decision"><button className="button button-primary" onClick={() => router.push("/report")}>查看這次練習紀錄</button></div>}
+        {phase === "complete" && <TrainingReportLink />}
       </section>
     </div>
   </div></AppShell>;
 }
 
-export default function Page() { return <Suspense><Training/></Suspense>; }
+function TrainingEntry() {
+  const params = useSearchParams();
+  const slug = params.get("scenario");
+  const exercise = findSimulationCase(slug, params.get("case")) ?? findSimulationCase(slug);
+  const scenario = scenarios.find((item) => item.slug === slug);
+
+  return exercise && scenario
+    ? <ScamSimulation key={exercise.caseId ?? scenario.slug} scenario={scenario} exercise={exercise} />
+    : <Training />;
+}
+
+export default function Page() { return <Suspense><TrainingEntry/></Suspense>; }
