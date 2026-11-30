@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { catRewards, readCatProgress, type CatProgress } from "@/lib/cat-progress";
 import { scenarios } from "@/lib/demo-data";
@@ -10,9 +10,14 @@ const rewardControlLabels: Record<string, string[]> = {
 };
 
 export default function GuardianCatPage() {
-  const [progress] = useState<CatProgress>(() => readCatProgress());
+  // 進度存在 localStorage，伺服器端讀不到；掛載後才讀，避免伺服器與瀏覽器首次渲染內容不一致（hydration mismatch）。
+  const [progress, setProgress] = useState<CatProgress | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setProgress(readCatProgress()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const studio = useRef<HTMLIFrameElement>(null);
-  const completed = progress.completedScenarios.length;
+  const completed = progress?.completedScenarios.length ?? 0;
   const unlocked = catRewards.filter((reward) => reward.required <= completed);
 
   function prepareStudio() {
@@ -45,7 +50,7 @@ export default function GuardianCatPage() {
 
   return <AppShell current="守護貓"><div className="guardian-meow-page">
     <section className="guardian-meow-bar" aria-label="守護貓進度"><div><p className="eyebrow">善盾守護貓</p><strong>完成情境練習，開放更多造型與動作</strong></div><div className="guardian-meow-progress"><span>已完成 <b>{completed} / {scenarios.length}</b> 種情境</span><small>{unlocked.length} / {catRewards.length} 項獎勵</small><i aria-hidden="true"><b style={{ width: `${Math.min(100, completed / scenarios.length * 100)}%` }} /></i></div></section>
-    <iframe ref={studio} onLoad={prepareStudio} className="guardian-meow-frame" src="/meow-generator/index.html" title="善盾 AI 3D 守護貓互動工作室" />
+    {progress && <iframe ref={studio} onLoad={prepareStudio} className="guardian-meow-frame" src="/meow-generator/index.html" title="善盾 AI 3D 守護貓互動工作室" />}
     <p className="guardian-meow-license">3D 小貓系統源自 Meow Generator，依 PolyForm Noncommercial 1.0.0 授權使用。Copyright 2026 Simon Lee and Ring Hyacinth.</p>
   </div></AppShell>;
 }
