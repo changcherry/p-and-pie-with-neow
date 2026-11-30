@@ -11,7 +11,7 @@ function ScamGuide() {
   const selected = scenarios.find((scenario) => scenario.slug === params.get("scenario")) ?? scenarios[0];
 
   return <AppShell current="認識詐騙"><div className="inner scam-guide">
-    <header className="page-title compact"><p className="eyebrow">先認識，再練習</p><h1>認識常見詐騙</h1><p>先選一種情況，看看對方可能怎麼說、哪些地方可疑，以及可以怎麼做。</p></header>
+    <header className="page-title compact"><p className="eyebrow">練習之前</p><h1>認識常見詐騙</h1><p>先選一種情況，看看對方可能怎麼說、哪些地方可疑，以及可以怎麼做。</p></header>
     <nav className="scam-type-picker" aria-label="選擇詐騙類型">{scenarios.map((scenario) => <Link key={scenario.slug} aria-current={selected.slug === scenario.slug ? "true" : undefined} href={`/learn?scenario=${scenario.slug}`}>{scenario.title}</Link>)}</nav>
     <article className="scam-guide-card">
       <div className="scam-guide-heading"><span className={`symbol ${selected.tone}`}>{selected.symbol}</span><div><p className="eyebrow">認識詐騙</p><h2>{selected.title}</h2><p>{selected.description}</p></div></div>

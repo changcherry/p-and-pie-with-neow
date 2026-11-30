@@ -20,8 +20,8 @@ export function TrainingAnalysisProgress() {
           <Image src="/brand/loading-fish.png" alt="" width={84} height={49} />
         </span>
       </div>
-      <ul><li>整理對話中出現的情況</li><li>對照資料中的主要警訊</li><li>準備安全處理方式</li></ul>
-      <small>整理完成後會自動顯示結果，請先留在此頁面。</small>
+      <ul><li>看這次對話說了什麼</li><li>找出裡面的警訊</li><li>整理可以怎麼做</li></ul>
+      <small>整理好會自動顯示，請先不要離開這一頁。</small>
     </section>
   );
 }

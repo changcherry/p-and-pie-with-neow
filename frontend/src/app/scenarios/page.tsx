@@ -4,10 +4,10 @@ import { scenarios } from "@/lib/demo-data";
 import { dashboardExercises, findSimulationCase } from "@/lib/simulation-cases";
 
 const interfaces = [
-  { id: "chat", title: "LINE 類型聊天室", symbol: "聊", tone: "sage", description: "閱讀對方傳來的訊息，選擇你會怎麼回覆。" },
-  { id: "investment", title: "投資 App", symbol: "股", tone: "warm", description: "查看投資帳戶，操作出金並判斷平台的要求。" },
-  { id: "sms", title: "簡訊收件匣", symbol: "訊", tone: "rose", description: "查看收到的簡訊，決定要開啟通知還是另行查證。" },
-  { id: "email", title: "電子郵件", symbol: "信", tone: "sage", description: "查看郵件主旨和寄件者，決定要開啟連結還是另行查證。" },
+  { id: "chat", title: "LINE 類型聊天室", symbol: "聊", tone: "sage", description: "看對方傳來的訊息，選一句你會回的話。" },
+  { id: "investment", title: "投資 App", symbol: "股", tone: "warm", description: "看投資帳戶、試著出金，看平台要你做什麼。" },
+  { id: "sms", title: "簡訊收件匣", symbol: "訊", tone: "rose", description: "看收到的簡訊，要點開通知，還是自己另外查？" },
+  { id: "email", title: "電子郵件", symbol: "信", tone: "sage", description: "先看主旨和寄件者，再決定連結要不要點。" },
 ];
 
 export default async function Page({ searchParams }: {
